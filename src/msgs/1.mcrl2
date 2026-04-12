@@ -1,0 +1,18 @@
+act
+    send_msg, recv_msg, comm_msg: Message;
+
+proc Owner(id: OrderId) =
+    send_msg(message(msg_order_submitted, id, OWN, FFW, 0)) . 
+    delta;
+
+proc FreightForwarder(id: OrderId) =
+    recv_msg(message(msg_order_submitted, id, OWN, FFW, 0)) . 
+    delta;
+
+init
+    allow({comm_msg},
+        comm({send_msg | recv_msg -> comm_msg},
+            Owner(order_id(1)) || FreightForwarder(order_id(1))
+        )
+    );
+    

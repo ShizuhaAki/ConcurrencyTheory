@@ -1,0 +1,39 @@
+sort Role = struct 
+    OWN  % 货主 Owner
+  | FFW  % 货代 Freight Forwarder
+  | SAG  % 船代 Shipping Agency
+  | CUB  % 报关行 Customs Broker
+  | CUS  % 海关 Customs
+  | SBG  % 边防 State Border Guard Service
+  | CTE  % 码头 Container Terminal
+  | TRP  % 车队 Transport
+  | DPT; % 货场 Depot
+
+sort OrderId = struct order_id(pid: Pos);
+sort VesselId = struct vessel_id(pid: Pos);
+sort ContainerId = struct container_id(pid: Pos);
+
+sort OrderStatus = 
+    struct 
+        order_pending | order_processing | order_completed | prder_failed | order_cancelled;
+sort ClearanceStatus = 
+    struct 
+        clearance_none | clearance_pending | clearance_approved | clearance_rejected | clearance_inspection;
+
+sort MessageType = struct
+    msg_order_submitted         % 1. 托运订单
+  | msg_order_acknowledged      % 2. 订单确认
+  | msg_manifest_requested      % 3. 舱单请求
+  | msg_eir_requested           % 4. EIR请求
+  | msg_customs_request         % 5. 报关请求
+  | msg_manifest_created        % 6. 舱单文件
+  | msg_eir_created;            % 7. EIR文件
+
+sort Message = struct
+  message(
+    msg_type: MessageType,
+    order_id: OrderId,
+    sender: Role,
+    receiver: Role,
+    timestamp: Real
+  );
