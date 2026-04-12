@@ -91,23 +91,38 @@ def resolve_message_path(repo_root: Path, raw_message: str) -> Path:
     raise FileNotFoundError(f"Could not find message model. Searched:\n{searched}")
 
 
-def resolve_property_paths(repo_root: Path, property_args: list[str] | None) -> list[Path]:
+def resolve_property_paths(
+    repo_root: Path,
+    property_args: list[str] | None,
+    message_path: Path,
+) -> list[Path]:
+    message_key = message_path.stem
+    message_dir = repo_root / "properties" / message_key
+
     if not property_args:
-        print("Note: no property args passed, will use msg_*.mcf")
-        preferred = sorted((repo_root / "properties").glob("msg_*.mcf"))
+        preferred = sorted(message_dir.glob("*.mcf"))
         if preferred:
             return preferred
-        return sorted((repo_root / "properties").glob("*.mcf"))
+
+        preferred = sorted((repo_root / "properties").glob("*.mcf"))
+        if preferred:
+            return preferred
+        return sorted((repo_root / "properties").glob("*/*.mcf"))
 
     resolved: list[Path] = []
     for raw_property in property_args:
         candidate = Path(raw_property)
-        candidates = [repo_root / candidate, repo_root / "properties" / candidate]
+        candidates = [
+            repo_root / candidate,
+            repo_root / "properties" / candidate,
+            message_dir / candidate,
+        ]
         if candidate.suffix != ".mcf":
             candidates.extend(
                 [
                     repo_root / f"{raw_property}.mcf",
                     repo_root / "properties" / f"{raw_property}.mcf",
+                    message_dir / f"{raw_property}.mcf",
                 ]
             )
 
@@ -186,7 +201,7 @@ def main() -> int:
 
     try:
         message_path = resolve_message_path(repo_root, args.message)
-        property_paths = resolve_property_paths(repo_root, args.properties)
+        property_paths = resolve_property_paths(repo_root, args.properties, message_path)
         if not property_paths:
             raise FileNotFoundError("No .mcf properties found under the properties directory.")
 
