@@ -15,7 +15,7 @@ sort ContainerId = struct container_id(pid: Pos);
 
 sort OrderStatus = 
     struct 
-        order_pending | order_processing | order_completed | prder_failed | order_cancelled;
+        order_pending | order_processing | order_completed | order_failed | order_cancelled;
 sort ClearanceStatus = 
     struct 
         clearance_none | clearance_pending | clearance_approved | clearance_rejected | clearance_inspection;

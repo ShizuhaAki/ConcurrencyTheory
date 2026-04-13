@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -15,18 +16,33 @@ class VerificationResult:
     detail: str
 
 
+def build_command_env() -> dict[str, str]:
+    env = os.environ.copy()
+    current_path = env.get("PATH", "")
+
+    if shutil.which("mcrl22lps", path=current_path):
+        return env
+
+    fallback_bin = Path("/Applications/mCRL2.app/Contents/bin")
+    if fallback_bin.exists():
+        if str(fallback_bin) not in current_path.split(":"):
+            env["PATH"] = f"{current_path}:{fallback_bin}" if current_path else str(fallback_bin)
+    return env
+
+
 def run_command(command: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         command,
         cwd=cwd,
         text=True,
         capture_output=True,
+        env=build_command_env(),
         check=False,
     )
 
 
 def require_tool(tool: str) -> None:
-    if shutil.which(tool) is None:
+    if shutil.which(tool, path=build_command_env().get("PATH")) is None:
         raise FileNotFoundError(f"Required tool '{tool}' was not found in PATH.")
 
 
